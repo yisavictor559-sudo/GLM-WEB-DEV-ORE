@@ -1,0 +1,12 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pkl
+.venv/
+
+# Environment Variables
+.env
+
+# Hugging Face Cache (These are huge model files!)
+.hf_cache/
+cache/
