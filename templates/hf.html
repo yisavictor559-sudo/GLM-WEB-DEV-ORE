@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Sentiment Analyzer</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; margin-top: 50px; background-color: #e9ecef; }
+        .container { background: white; padding: 40px; border-radius: 12px; display: inline-block; box-shadow: 0px 5px 15px rgba(0,0,0,0.2); width: 400px; }
+        textarea { width: 90%; height: 80px; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 5px; font-size: 16px; resize: none; }
+        button { padding: 12px 24px; background-color: #6200ea; color: white; border: none; border-radius: 5px; font-size: 16px; cursor: pointer; font-weight: bold; }
+        button:hover { background-color: #3700b3; }
+        #result { margin-top: 20px; font-size: 18px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>AI Sentiment Analyzer 🧠</h2>
+        <p>Type a sentence and our Transformer model will analyze the emotion.</p>
+        
+        <textarea id="textInput" placeholder="e.g., I love learning AI, it is amazing!"></textarea>
+        <br>
+        <button onclick="analyzeText()">Analyze Emotion</button>
+        
+        <div id="result"></div>
+    </div>
+
+    <script>
+        function analyzeText() {
+            const text = document.getElementById('textInput').value;
+            const resultDiv = document.getElementById('result');
+
+            if (!text) {
+                resultDiv.innerHTML = "Please type something!";
+                resultDiv.style.color = "red";
+                return;
+            }
+
+            resultDiv.innerHTML = "Analyzing (AI is thinking)...";
+            resultDiv.style.color = "black";
+
+            // Talk to our Python API
+            fetch(`/analyze?text=${encodeURIComponent(text)}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.sentiment === "POSITIVE") {
+                        resultDiv.innerHTML = `✅ POSITIVE (Confidence: ${data.confidence}%)`;
+                        resultDiv.style.color = "green";
+                    } else if (data.sentiment === "NEGATIVE") {
+                        resultDiv.innerHTML = `❌ NEGATIVE (Confidence: ${data.confidence}%)`;
+                        resultDiv.style.color = "red";
+                    } else {
+                        resultDiv.innerHTML = `Result: ${data.sentiment}`;
+                    }
+                })
+                .catch(error => {
+                    resultDiv.innerHTML = "Error connecting to API.";
+                    resultDiv.style.color = "red";
+                });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Document Chat</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #1e1e2f; color: white; text-align: center; padding-top: 50px; }
+        .chat-container { background: #2a2a40; width: 500px; margin: 0 auto; padding: 20px; border-radius: 10px; box-shadow: 0px 5px 15px rgba(0,0,0,0.5); }
+        input { width: 80%; padding: 12px; border-radius: 5px; border: none; margin-bottom: 10px; }
+        button { padding: 12px 20px; background-color: #00d2ff; color: black; font-weight: bold; border: none; border-radius: 5px; cursor: pointer; }
+        button:hover { background-color: #3a7bd5; color: white; }
+        #answer-box { margin-top: 20px; text-align: left; background: #1e1e2f; padding: 15px; border-radius: 5px; min-height: 50px; }
+        .confidence { font-size: 12px; color: #888; margin-top: 5px; }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <h2>AI Document Search 🤖📄</h2>
+        <p>Ask a question about the AI Cloud Academy.</p>
+        
+        <input type="text" id="question" placeholder="e.g., Where is the server hosted?">
+        <button onclick="askAI()">Ask AI</button>
+        
+        <div id="answer-box">
+            <p id="ai-response" style="color: #aaa;">Your answer will appear here...</p>
+            <p id="confidence-score" class="confidence"></p>
+        </div>
+    </div>
+
+    <script>
+        function askAI() {
+            const question = document.getElementById('question').value;
+            const responseText = document.getElementById('ai-response');
+            const confidenceText = document.getElementById('confidence-score');
+
+            if (!question) {
+                responseText.innerText = "Please type a question first!";
+                return;
+            }
+
+            responseText.innerText = "Searching documents...";
+            confidenceText.innerText = "";
+
+            fetch(`/ask?question=${encodeURIComponent(question)}`)
+                .then(response => response.json())
+                .then(data => {
+                    responseText.innerText = data.answer;
+                    if (data.status === "success") {
+                        responseText.style.color = "#00ff88"; // Green
+                        confidenceText.innerText = `Match Confidence: ${data.confidence}%`;
+                    } else {
+                        responseText.style.color = "#ff4c4c"; // Red
+                    }
+                })
+                .catch(error => {
+                    responseText.innerText = "Error connecting to the server.";
+                    responseText.style.color = "red";
+                });
+        }
+    </script>
+</body>
+</html>

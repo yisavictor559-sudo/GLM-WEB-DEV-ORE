@@ -1,0 +1,63 @@
+cat << 'EOF' > templates/semantic_rag.html
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Semantic AI Search</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #1a1a2e; color: white; text-align: center; padding-top: 50px; }
+        .chat-container { background: #16213e; width: 500px; margin: 0 auto; padding: 20px; border-radius: 10px; box-shadow: 0px 5px 15px rgba(0,0,0,0.5); }
+        input { width: 80%; padding: 12px; border-radius: 5px; border: none; margin-bottom: 10px; }
+        button { padding: 12px 20px; background-color: #e94560; color: white; font-weight: bold; border: none; border-radius: 5px; cursor: pointer; }
+        button:hover { background-color: #ff2e63; }
+        #answer-box { margin-top: 20px; text-align: left; background: #0f3460; padding: 15px; border-radius: 5px; min-height: 50px; }
+        .confidence { font-size: 12px; color: #aaa; margin-top: 5px; }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <h2>Semantic AI Search 🧠🔍</h2>
+        <p>Ask a question. The AI will search by meaning, not just keywords.</p>
+        
+        <input type="text" id="question" placeholder="e.g., Who started the company?">
+        <button onclick="askAI()">Ask AI</button>
+        
+        <div id="answer-box">
+            <p id="ai-response" style="color: #ccc;">Your answer will appear here...</p>
+            <p id="confidence-score" class="confidence"></p>
+        </div>
+    </div>
+
+    <script>
+        function askAI() {
+            const question = document.getElementById('question').value;
+            const responseText = document.getElementById('ai-response');
+            const confidenceText = document.getElementById('confidence-score');
+
+            if (!question) {
+                responseText.innerText = "Please type a question first!";
+                return;
+            }
+
+            responseText.innerText = "Thinking deeply (Semantic Search)...";
+            confidenceText.innerText = "";
+
+            fetch(`/ask?question=${encodeURIComponent(question)}`)
+                .then(response => response.json())
+                .then(data => {
+                    responseText.innerText = data.answer;
+                    if (data.status === "success") {
+                        responseText.style.color = "#00ff88";
+                        confidenceText.innerText = `Semantic Confidence: ${data.confidence}%`;
+                    } else {
+                        responseText.style.color = "#ff4c4c";
+                    }
+                })
+                .catch(error => {
+                    responseText.innerText = "Error connecting to the server.";
+                    responseText.style.color = "red";
+                });
+        }
+    </script>
+</body>
+</html>
+EOF
